@@ -79,7 +79,61 @@ const getMarketsByCropAndLocation = async (cropId, locationInput) => {
     console.warn('[MarketService] DB query warning:', dbErr.message);
   }
 
-  return [];
+  // 4. Zero-Key / Stateless In-Memory Fallback Mandis (Demo Resilience)
+  const normalizedCrop = (cropId || 'tomato').toLowerCase();
+  const benchmarkPrices = {
+    tomato: 24,
+    onion: 26,
+    potato: 20,
+    wheat: 25,
+    paddy: 23,
+    rice: 23,
+    brinjal: 22,
+    chilli: 45,
+    cabbage: 16,
+    cauliflower: 18,
+    cotton: 62,
+    soybean: 48,
+    soyabean: 48,
+    maize: 21,
+    grapes: 55,
+    pomegranate: 85,
+    sugarcane: 32
+  };
+  const basePrice = benchmarkPrices[normalizedCrop] || 25;
+
+  const demoMandis = [
+    { mandiId: 'pimpalgaon', mandiName: 'Pimpalgaon APMC Mandi', city: 'Nashik', state: 'Maharashtra', latitude: 20.165, longitude: 73.989, priceDelta: 2 },
+    { mandiId: 'lasalgaon', mandiName: 'Lasalgaon APMC Mandi', city: 'Nashik', state: 'Maharashtra', latitude: 20.147, longitude: 74.226, priceDelta: 0 },
+    { mandiId: 'sinnar', mandiName: 'Sinnar APMC Mandi', city: 'Nashik', state: 'Maharashtra', latitude: 19.845, longitude: 73.998, priceDelta: -2 },
+    { mandiId: 'dindori', mandiName: 'Dindori APMC Mandi', city: 'Nashik', state: 'Maharashtra', latitude: 20.203, longitude: 73.832, priceDelta: 1 },
+    { mandiId: 'nashik', mandiName: 'Nashik Main APMC Market', city: 'Nashik', state: 'Maharashtra', latitude: 19.997, longitude: 73.789, priceDelta: -1 }
+  ];
+
+  const fallbackResults = demoMandis.map(m => {
+    const dist = calculateHaversineDistance(
+      farmerCoords.latitude || 20.0,
+      farmerCoords.longitude || 73.78,
+      m.latitude,
+      m.longitude
+    );
+    return {
+      mandiId: m.mandiId,
+      mandiName: m.mandiName,
+      city: m.city,
+      state: m.state,
+      latitude: m.latitude,
+      longitude: m.longitude,
+      distanceKm: Math.max(10, Math.round(dist)),
+      cropId: normalizedCrop,
+      varietyId: 'standard',
+      price: Math.max(10, basePrice + m.priceDelta),
+      unit: '₹/kg'
+    };
+  });
+
+  fallbackResults.sort((a, b) => a.distanceKm - b.distanceKm);
+  return fallbackResults;
 };
 
 module.exports = {

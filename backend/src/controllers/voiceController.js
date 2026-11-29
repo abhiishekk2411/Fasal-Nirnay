@@ -331,6 +331,12 @@ const parseVoice = async (req, res, next) => {
 
     let result = null;
 
+    // Zero-Key Protection: If OpenRouter API key is missing, immediately use deterministic parser
+    if (!process.env.OPENROUTER_API_KEY) {
+      result = parseDeterministic(transcript);
+      return res.json(result);
+    }
+
     // Try OpenRouter with deterministic fallback
     try {
       result = await parseWithOpenRouter(transcript, language);

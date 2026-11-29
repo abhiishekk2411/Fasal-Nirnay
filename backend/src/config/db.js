@@ -9,19 +9,20 @@ try {
 }
 
 const connectDB = async () => {
-  if (!process.env.MONGODB_URI) {
-    console.warn('MONGODB_URI is not set in environment.');
+  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (!mongoUri) {
+    console.warn('⚠️ MONGO_URI not set — running in in-memory/stateless demo mode');
     return;
   }
 
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
+    const conn = await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 5000 // 5s timeout to prevent hanging
     });
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.error(`MongoDB Connection Warning: ${error.message}`);
-    console.warn(`⚠️ Express server will remain running on port ${process.env.PORT || 5001}.`);
+    console.warn(`⚠️ MONGO_URI unreachable — running in in-memory/stateless demo mode on port ${process.env.PORT || 5001}.`);
   }
 };
 

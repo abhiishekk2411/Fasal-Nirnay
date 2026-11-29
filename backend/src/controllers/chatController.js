@@ -97,8 +97,8 @@ ${mandisSummary}
     if (!apiKey) {
       // Fallback response if API key is not configured
       const fallbackText = lang === 'hi'
-        ? `नमस्ते किसान भाई! आपके द्वारा पूछे गए सवाल के लिए: यदि आप ${latestDecision ? latestDecision.selectedMandiName : 'पिंपलगाँव मंडी'} में फसल बेचते हैं, तो कम परिवहन लागत के कारण सबसे अच्छी शुद्ध कमाई मिलने का अनुमान है। मौसम और भाव के रुझान को देखते हुए निर्णय लें।`
-        : `Hello farmer! Based on your crop data, selling at ${latestDecision ? latestDecision.selectedMandiName : 'the recommended mandi'} gives you the highest net return after transport and weather risks.`;
+        ? `नमस्ते किसान भाई! (API key not set — showing offline advisory)\n\nआपके द्वारा पूछे गए सवाल के लिए: यदि आप ${latestDecision ? latestDecision.selectedMandiName : 'पिंपलगाँव APMC मंडी'} में फसल बेचते हैं, तो कम परिवहन लागत के कारण सबसे अच्छी शुद्ध कमाई मिलने का अनुमान है। मौसम और भाव के रुझान को देखते हुए निर्णय लें।`
+        : `Hello farmer! (API key not set — showing offline advisory)\n\nBased on your crop data, selling at ${latestDecision ? latestDecision.selectedMandiName : 'the recommended APMC mandi'} gives you the highest net return after transport and weather risks.`;
 
       return res.json({
         success: true,
